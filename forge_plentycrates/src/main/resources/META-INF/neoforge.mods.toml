@@ -7,7 +7,8 @@ modId = "applecrates_bop" #mandatory
 version = "${version}" #mandatory
 displayName = "Apple Crates for Bioms o Plenty" #mandatory
 displayURL = "https://www.curseforge.com/minecraft/mc-mods/apple-crates" #optional
-logoFile = "logo.png" #optional
+iconFile = "icon.png" #optional
+bannerFile = "icon.png"
 authors = '${mod_author}' #optional
 description = '''${mod_description} Biomes 'O Plenty'''
 [[dependencies.applecrates_bop]] #optional

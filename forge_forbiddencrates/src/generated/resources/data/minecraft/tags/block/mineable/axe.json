@@ -1,20 +1,8 @@
 {
   "values": [
-    {
-      "id": "applecrates_forbarc:edelwood_crate",
-      "required": false
-    },
-    {
-      "id": "applecrates_forbarc:fungyss_crate",
-      "required": false
-    },
-    {
-      "id": "applecrates_forbarc:aurum_crate",
-      "required": false
-    },
-    {
-      "id": "applecrates_forbarc:arcane_edelwood_crate",
-      "required": false
-    }
+    "applecrates_forbarc:edelwood_crate",
+    "applecrates_forbarc:fungyss_crate",
+    "applecrates_forbarc:aurum_crate",
+    "applecrates_forbarc:arcane_edelwood_crate"
   ]
 }

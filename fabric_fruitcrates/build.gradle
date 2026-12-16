@@ -91,9 +91,11 @@ tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurs
     mainFile.changelog = "${changelog}"
     mainFile.changelogType = 'markdown'
     mainFile.addJavaVersion("Java ${java_version}")
+    mainFile.addGameVersion("${minecraft_version}", "Client", "Server")
+    mainFile.addModLoader("${mod_loader.toLowerCase()}")
+    mainFile.addRequirement('fabric-api')
     mainFile.addRequirement('apple-crates')
     mainFile.addRequirement('fruit-trees')
-    mainFile.addModLoader('fabric-api')
 }
 
 modrinth {
@@ -116,6 +118,6 @@ modrinth {
 tasks.register("publish2platforms") {
     group = "publish"
     dependsOn(tasks.build)
-    dependsOn(tasks.modrinth)
+    //dependsOn(tasks.modrinth)
     dependsOn(tasks.publishCurseForge)
 }

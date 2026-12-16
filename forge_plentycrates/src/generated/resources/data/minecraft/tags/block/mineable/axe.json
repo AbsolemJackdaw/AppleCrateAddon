@@ -1,44 +1,14 @@
 {
   "values": [
-    {
-      "id": "applecrates_bop:dead_crate",
-      "required": false
-    },
-    {
-      "id": "applecrates_bop:fir_crate",
-      "required": false
-    },
-    {
-      "id": "applecrates_bop:hellbark_crate",
-      "required": false
-    },
-    {
-      "id": "applecrates_bop:jacaranda_crate",
-      "required": false
-    },
-    {
-      "id": "applecrates_bop:magic_crate",
-      "required": false
-    },
-    {
-      "id": "applecrates_bop:mahogany_crate",
-      "required": false
-    },
-    {
-      "id": "applecrates_bop:palm_crate",
-      "required": false
-    },
-    {
-      "id": "applecrates_bop:redwood_crate",
-      "required": false
-    },
-    {
-      "id": "applecrates_bop:umbran_crate",
-      "required": false
-    },
-    {
-      "id": "applecrates_bop:willow_crate",
-      "required": false
-    }
+    "applecrates_bop:dead_crate",
+    "applecrates_bop:fir_crate",
+    "applecrates_bop:hellbark_crate",
+    "applecrates_bop:jacaranda_crate",
+    "applecrates_bop:magic_crate",
+    "applecrates_bop:mahogany_crate",
+    "applecrates_bop:palm_crate",
+    "applecrates_bop:redwood_crate",
+    "applecrates_bop:umbran_crate",
+    "applecrates_bop:willow_crate"
   ]
 }

@@ -1,4 +1,4 @@
-// 1.21.11	2026-01-04T13:44:43.4519047	Model Definitions - applecrates_bop
+// 26.3	2026-12-16T17:17:26.5361194	Model Definitions - applecrates_bop
 8764f6b2aedabcb9f4fd3b7c2c84fe2dec38231c assets/applecrates/blockstates/acacia_crate.json
 ebe23a9d44ac5df591e7a2985d65fd0e7609146e assets/applecrates/blockstates/bamboo_crate.json
 2353bb0e17b6ed91a909a1264effc2ccd8abcc44 assets/applecrates/blockstates/birch_crate.json
@@ -8,6 +8,8 @@ aa768154d92a7a62190089c1e69cda082b4311ef assets/applecrates/blockstates/dark_oak
 78d0ace764f5f51e61caa082b2d21bb12fa0fbe5 assets/applecrates/blockstates/jungle_crate.json
 7bf0380d109996573d07254d37ea871078f978ac assets/applecrates/blockstates/mangrove_crate.json
 04afa0bae4e25ae56838ff4e38566c122e8ef47a assets/applecrates/blockstates/oak_crate.json
+812d48e1806c2b321fbdd8ce8f9e2dfe60f5949f assets/applecrates/blockstates/pale_oak_crate.json
+076f88b982da412836b681d35399ce6ea1e60dbb assets/applecrates/blockstates/poplar_crate.json
 e94e9d9561aba87eb13133672e4738d6a8f50b01 assets/applecrates/blockstates/spruce_crate.json
 97acfe4eff03fea49ecf510762d5a46197bb6be1 assets/applecrates/blockstates/warped_crate.json
 7ec437f30bd0c626e7a4356be8c9173c3613e667 assets/applecrates/models/block/acacia_crate.json
@@ -19,6 +21,8 @@ e94e9d9561aba87eb13133672e4738d6a8f50b01 assets/applecrates/blockstates/spruce_c
 952be97d018a47c0a8266329c69906148e6caab4 assets/applecrates/models/block/jungle_crate.json
 162198dbc9673731555995aba4a118dbe9d50ac3 assets/applecrates/models/block/mangrove_crate.json
 951dac48555abe1f4e211d890bf738bdb2aef437 assets/applecrates/models/block/oak_crate.json
+f563cbc9f688440bc871a7ed277f2eb60026a0db assets/applecrates/models/block/pale_oak_crate.json
+97f2219ba65cadc3335098cc83e74c2d49063dfd assets/applecrates/models/block/poplar_crate.json
 7796c00eb8d92d7f5c76fe8d990cd2977cdd8d9d assets/applecrates/models/block/spruce_crate.json
 c1afa1c42cf0d4812eb0b2b8d714d195006f02f4 assets/applecrates/models/block/warped_crate.json
 f9c9052b54d239a0a785c95ed5ad5a6825e26bd9 assets/applecrates_bop/blockstates/dead_crate.json

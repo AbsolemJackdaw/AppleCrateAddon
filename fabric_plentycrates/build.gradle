@@ -94,6 +94,7 @@ tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurs
     mainFile.releaseType = "${releasetype}"
     mainFile.changelog = "${changelog}"
     mainFile.changelogType = 'markdown'
+    mainFile.addGameVersion("${minecraft_version}", "Client", "Server")
     mainFile.addJavaVersion("Java ${java_version}")
     mainFile.addRequirement('biomes-o-plenty')
     mainFile.addModLoader('quilt')

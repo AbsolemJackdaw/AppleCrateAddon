@@ -24,10 +24,10 @@ plugins {
 rootProject.name = 'AppleCrateAddons'
 include("common")
 
-//include("forge_dyncrates")
+include("forge_dyncrates")
 include("forge_forbiddencrates")
-include("forge_fruitcrates")
-include("fabric_fruitcrates")
-//include("forge_plentycrates")
-//include("fabric_plentycrates")
-include("forge_premiumcrates")
+//include("forge_fruitcrates")
+//include("fabric_fruitcrates")
+include("forge_plentycrates")
+include("fabric_plentycrates")
+//include("forge_premiumcrates")

@@ -14,8 +14,8 @@ displayName = "Apple Crates for Integrated Dynamics" #mandatory
 
 displayURL = "https://www.curseforge.com/minecraft/mc-mods/apple-crates" #optional
 
-logoFile = "logo.png" #optional
-
+iconFile = "icon.png" #optional
+bannerFile = "icon.png"
 authors = "${mod_author}" #optional
 
 description = '''
