@@ -1,86 +1,100 @@
-//buildscript {
-//    repositories {
-//        maven { url = 'https://maven.minecraftforge.net' }
-//        mavenCentral()
-//        maven { url = 'https://maven.parchmentmc.org' }
-//    }
-//    dependencies {
-//        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '6+', changing: true
-//        classpath 'org.parchmentmc:librarian:1.+'
-//    }
-//}
-//plugins {
-//    id 'multiloader-loader'
-//    id 'net.neoforged.moddev'
-//    id 'net.darkhax.curseforgegradle' version '1.0.11'
-//}
-//
-//legacyForge {
-//    version = "${minecraft_version}-${forge_version}"
-//
-//    validateAccessTransformers = true
-//
-//    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
-//    if (at.exists()) {
-//        accessTransformers = ["src/main/resources/META-INF/accesstransformer.cfg"]
-//    }
-//    runs {
-//        client {
-//            client()
-//        }
-//        data {
-//            data()
-//            programArguments.addAll '--mod', project.prem_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
-//        }
-//        server {
-//            server()
-//        }
-//    }
-//
-//    mods {
-//        testproject {
-//            sourceSet sourceSets.main
-//        }
-//    }
-//}
-//
-//sourceSets.main.resources.srcDir 'src/generated/resources'
-//
-//repositories { //all of these are for adding crates compat
-//    mavenLocal()
-//    maven {
-//        name = 'Curse Maven'
-//        url = 'https://cursemaven.com'
-//        content {
-//            includeGroup 'curse.maven'
-//        }
-//    }
-//    maven { url 'https://maven.blamejared.com' }
-//    maven {
-//        url = "https://maven.theillusivec4.top/"
-//    }
-//}
-//dependencies {
-//    // compileOnly project(":common")
-//    annotationProcessor("org.spongepowered:mixin:0.8.5-SNAPSHOT:processor")
-//    implementation("curse.maven:apple-crates-630726:${apple_crates_file}")
-//    runtimeOnly("curse.maven:premium-wood-353515:${premwood_file}")
-//}
-//
-//jar {
-//    finalizedBy('reobfJar')
-//}
-//
-//task publishCurseForge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge) {
-//
-//    apiToken = findProperty('cf_api_token')
-//
-//    // The main file to upload
-//    def mainFile = upload(670332, jar)
-//    mainFile.releaseType = 'release'
-//    mainFile.changelog = "${changelog}"
-//    mainFile.changelogType = 'markdown'
-//    mainFile.addJavaVersion('Java 17')
-//    mainFile.addRequirement('apple-crates')
-//    mainFile.addRequirement('premium-wood')
-//}
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
+}
+
+neoForge {
+    version = neoforge_version
+    // Automatically enable neoforge AccessTransformers if the file exists
+    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    runs {
+        configureEach {
+            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
+        }
+        client {
+            client()
+            gameDirectory = this.mkdir(this.file("runs/client"))
+        }
+        data {
+            clientData()
+            gameDirectory = this.mkdir(this.file("runs/data"))
+            // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
+            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
+            programArguments.addAll '--mod', "${mod_id}${prem_id}", '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+        server {
+            server()
+            this.file("runs/server").createParentDirectories()
+            gameDirectory = this.mkdir(this.file("runs/server"))
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+repositories { //all of these are for adding crates compat
+    mavenLocal()
+    maven {
+        name = 'Curse Maven'
+        url = 'https://cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
+    maven { url 'https://maven.blamejared.com' }
+    maven { url "https://maven.theillusivec4.top/" }
+}
+
+dependencies {
+    implementation("curse.maven:apple-crates-630726:${apple_crates_file}")
+    runtimeOnly("curse.maven:premium-wood-353515:${pw_file}")
+}
+
+def mod_loader = "neoforge"
+
+tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+    apiToken = findProperty('cf_api_token')
+    def mainFile = upload(cf_pw, file("${project.buildDir}/libs/${base.archivesName.get()}-${version}.jar"))
+    mainFile.displayName = "${pw}-${mod_loader.toLowerCase()}-${minecraft_version}-${version}"
+    mainFile.releaseType = "${releasetype}"
+    mainFile.changelog = "${changelog}"
+    mainFile.changelogType = 'markdown'
+    mainFile.addJavaVersion("Java ${java_version}")
+    mainFile.addGameVersion("${minecraft_version}", "Client", "Server")
+    mainFile.addModLoader("${mod_loader.toLowerCase()}")
+    mainFile.addRequirement('apple-crates')
+    mainFile.addRequirement('premium-wood')
+}
+
+modrinth {
+    token.set(project.findProperty('modrinth_api_token'))
+    projectId.set(modrinth_pw)
+    changelog = "${changelog}"
+    versionName.set("${pw}-${mod_loader.toLowerCase()}-${minecraft_version}-$version")
+    versionType.set("${releasetype}")
+    uploadFile.set(tasks.jar)
+    loaders = ["${mod_loader.toLowerCase()}"]
+    gameVersions = ["${minecraft_version}"]
+    dependencies {
+        required.project("apple-crates")
+        required.project("premium-wood")
+    }
+}
+
+tasks.register("publish2platforms") {
+    group = "publish"
+    dependsOn(tasks.build)
+    dependsOn(tasks.modrinth)
+    dependsOn(tasks.publishCurseForge)
+}

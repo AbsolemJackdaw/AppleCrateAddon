@@ -1,27 +1,15 @@
 modLoader = "javafml" #mandatory
 loaderVersion = "${neoforge_loader_version_range}" #mandatory
 license = "${license}"
-
 issueTrackerURL = "https://github.com/ArtixAllMighty/AppleCrates/issues" #optional
-
 [[mods]] #mandatory
-
 modId = "applecrates_premwood" #mandatory
-
 version = "${version}"#mandatory
-
 displayName = "Apple Crates for Premium Wood" #mandatory
-
 displayURL = "https://www.curseforge.com/minecraft/mc-mods/apple-crates" #optional
-
 logoFile = "logo.png" #optional
-
 authors = "${mod_author}" #optional
-
-description = '''
-${mod_description} Premium Wood
-'''
-
+description = '''${mod_description} Premium Wood'''
 [[dependencies.applecrates_premwood]] #optional
 modId = "neoforge" #mandatory
 type = "required" #mandatory

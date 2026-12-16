@@ -1,15 +1,16 @@
 plugins {
     id 'multiloader-loader'
     id 'net.neoforged.moddev'
-    id 'net.darkhax.curseforgegradle' version '1.0.11'
+    id 'net.darkhax.curseforgegradle'
+    id 'com.modrinth.minotaur'
 }
 
 neoForge {
     version = neoforge_version
-
-    parchment {
-        minecraftVersion = parchment_minecraft
-        mappingsVersion = parchment_version
+    // Automatically enable neoforge AccessTransformers if the file exists
+    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
     }
     runs {
         configureEach {
@@ -18,18 +19,19 @@ neoForge {
         }
         client {
             client()
+            gameDirectory = this.mkdir(this.file("runs/client"))
         }
         data {
             clientData()
-
+            gameDirectory = this.mkdir(this.file("runs/data"))
             // DataGen can be run by - "./gradlew :neoforge:runData" in Terminal.
             // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
-            def fullModId = "${project.mod_id}${project.forbarc}"
-            programArguments.addAll '--mod', fullModId, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
-
+            programArguments.addAll '--mod', "${mod_id}${forbarc_id}", '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
         server {
             server()
+            this.file("runs/server").createParentDirectories()
+            gameDirectory = this.mkdir(this.file("runs/server"))
         }
     }
     mods {
@@ -40,6 +42,7 @@ neoForge {
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
+
 repositories { //all of these are for adding crates compat
     mavenLocal()
     maven {
@@ -50,31 +53,49 @@ repositories { //all of these are for adding crates compat
         }
     }
     maven { url 'https://maven.blamejared.com' }
-    maven {
-        url = "https://maven.theillusivec4.top/"
-    }
+    maven { url "https://maven.theillusivec4.top/" }
 }
+
 dependencies {
-    // compileOnly project(":common")
-    annotationProcessor("org.spongepowered:mixin:0.8.5-SNAPSHOT:processor")
     implementation("curse.maven:apple-crates-630726:${apple_crates_file}")
     runtimeOnly("curse.maven:valhelsia-core-416935:${valhelsia_file}")
     runtimeOnly("curse.maven:forbidden-arcanus-309858:${forbarc_file}")
 }
 
+def mod_loader = "neoforge"
 
 
 tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
-
     apiToken = findProperty('cf_api_token')
-
-    // The main file to upload
-    def mainFile = upload(677439, jar)
-    mainFile.releaseType = 'release'
+    def mainFile = upload(cf_forbarc, file("${project.buildDir}/libs/${base.archivesName.get()}-${version}.jar"))
+    mainFile.displayName = "${forbarc}-${mod_loader.toLowerCase()}-${minecraft_version}-${version}"
+    mainFile.releaseType = "${releasetype}"
     mainFile.changelog = "${changelog}"
     mainFile.changelogType = 'markdown'
-    mainFile.addJavaVersion('Java 17')
+    mainFile.addJavaVersion("Java ${java_version}")
+    mainFile.addGameVersion("${minecraft_version}", "Client", "Server")
+    mainFile.addModLoader("${mod_loader.toLowerCase()}")
     mainFile.addRequirement('apple-crates')
     mainFile.addRequirement('forbidden-arcanus')
-    mainFile.addModLoader('neoforge')
+}
+modrinth {
+    token.set(project.findProperty('modrinth_api_token'))
+    projectId.set(modrinth_forbarc)
+    changelog = "${changelog}"
+    versionName.set("${forbarc}-${mod_loader.toLowerCase()}-${minecraft_version}-$version")
+    versionType.set("${releasetype}")
+    uploadFile.set(tasks.jar)
+    loaders = ["${mod_loader.toLowerCase()}"]
+    gameVersions = ["${minecraft_version}"]
+    dependencies {
+        required.project("apple-crates")
+        required.project("forbidden-arcanus")
+    }
+}
+
+tasks.register("publish2platforms") {
+    group = "publish"
+    dependsOn(tasks.build)
+    dependsOn(tasks.modrinth)
+    dependsOn(tasks.publishCurseForge)
 }

@@ -1,7 +1,0 @@
-{
-  "parent": "applecrates:block/applecrate",
-  "textures": {
-    "0": "tfc:block/wood/planks/willow",
-    "particle": "tfc:block/wood/planks/willow"
-  }
-}

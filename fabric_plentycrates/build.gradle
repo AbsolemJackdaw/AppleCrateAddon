@@ -1,6 +1,6 @@
 plugins {
     id 'multiloader-loader'
-    id 'fabric-loom'
+    id 'net.fabricmc.fabric-loom'
     id 'net.darkhax.curseforgegradle'
     id 'com.modrinth.minotaur'
 }
@@ -15,12 +15,8 @@ repositories { //all of these are for adding crates compat
         }
     }
     maven { url 'https://maven.blamejared.com' }
-    maven {
-        url = "https://maven.theillusivec4.top/"
-    }
-    maven {
-        url = 'https://maven.minecraftforge.net/'
-    }
+    maven { url "https://maven.theillusivec4.top/" }
+    maven { url 'https://maven.minecraftforge.net/' }
 }
 
 //include forge generated crates
@@ -34,69 +30,97 @@ sourceSets {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.layered {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
-    }
-
-    //MOD-implementation for 1.21.11+
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
-  //  implementation project(":common")
 
     //mods
-    modImplementation("curse.maven:apple-crates-630726:${apple_crates_file_fabric}")
-    modRuntimeOnly("curse.maven:biomes-o-plenty-220318:${bop_file_fabric}")
-    modRuntimeOnly("com.github.glitchfiend:TerraBlender-fabric:${minecraft_version}-${terrablender_file_fabric}")
-    modRuntimeOnly("curse.maven:glitchcore-955399:${glitchcore_file_fabric}")
+    implementation("curse.maven:apple-crates-630726:${apple_crates_file_fabric}")
+    runtimeOnly("curse.maven:biomes-o-plenty-220318:${bop_file_fabric}")
+    runtimeOnly("com.github.glitchfiend:TerraBlender-fabric:${minecraft_version}-${terrablender_file_fabric}")
+    runtimeOnly("curse.maven:glitchcore-955399:${glitchcore_file_fabric}")
     //glitchcore config
-    modImplementation "com.electronwill.night-config:core:3.6.5"
-    modImplementation "com.electronwill.night-config:toml:3.6.5"
-    modImplementation "net.jodah:typetools:0.6.3"
+    implementation "com.electronwill.night-config:core:${night_core}"
+    implementation "com.electronwill.night-config:toml:${night_core}"
+    implementation "net.jodah:typetools:0.6.3"
 }
 
 loom {
+    def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
+    if (aw.exists()) {
+        accessWidenerPath.set(aw)
+    }
     runs {
         client {
             client()
-            setConfigName("Fabric Client")
+            setConfigName('Fabric Client')
             ideConfigGenerated(true)
-            runDir("run")
+            runDir('runs/client')
         }
         server {
             server()
-            setConfigName("Fabric Server")
+            setConfigName('Fabric Server')
             ideConfigGenerated(true)
-            runDir("run")
+            runDir('runs/server')
         }
     }
 }
 
-tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+    configurations.named("$variant") {
+        attributes {
+            attribute(loaderAttribute, 'fabric')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
+        configurations.named("$variant") {
+            attributes {
+                attribute(loaderAttribute, 'fabric')
+            }
+        }
+    }
+}
 
+def mod_loader = "fabric"
+
+tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
     apiToken = findProperty('cf_api_token')
-    def mainFile = upload(cf_bop, file("${project.buildDir}/libs/${base.archivesName.get()}-${version}.jar"))
-    mainFile.displayName = "${bop}-fabric-${minecraft_version}-${version}"
-    mainFile.releaseType = 'release'
+    def mainFile = upload(cf_bop, layout.buildDirectory.file("libs/${base.archivesName.get()}-${version}.jar"))
+    mainFile.displayName = "${bop}-${mod_loader.toLowerCase()}-${minecraft_version}-${version}"
+    mainFile.releaseType = "${releasetype}"
     mainFile.changelog = "${changelog}"
     mainFile.changelogType = 'markdown'
-    mainFile.addJavaVersion('Java 17')
-    mainFile.addRequirement('apple-crates')
+    mainFile.addJavaVersion("Java ${java_version}")
     mainFile.addRequirement('biomes-o-plenty')
-    mainFile.addModLoader('fabric')
+    mainFile.addModLoader('quilt')
+    mainFile.addRequirement('fabric-api')
+    mainFile.addRequirement('apple-crates')
 }
 
 modrinth {
     token.set(project.findProperty('modrinth_api_token'))
     projectId.set(modrinth_bop)
     changelog = "${changelog}"
-    versionName.set("${bop}-Fabric-${minecraft_version}-$version")
+    versionName.set("${bop}-${mod_loader.toLowerCase()}-${minecraft_version}-$version")
     versionType.set("${releasetype}")
-    uploadFile.set(tasks.remapJar)
+    uploadFile.set(tasks.jar)
+    loaders = ["${mod_loader.toLowerCase()}"]
+    gameVersions = ["${minecraft_version}"]
+
     dependencies {
         required.project("fabric-api")
+        required.project("apple-crates")
+        required.project("biomes-o-plenty")
     }
-    loaders = ["fabric"]
-    gameVersions = ["${minecraft_version}"]
+}
+
+tasks.register("publish2platforms") {
+    group = "publish"
+    dependsOn(tasks.build)
+    dependsOn(tasks.modrinth)
+    dependsOn(tasks.publishCurseForge)
 }

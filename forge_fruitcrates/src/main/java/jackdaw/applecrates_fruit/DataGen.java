@@ -1,8 +1,9 @@
 package jackdaw.applecrates_fruit;
 
 import jackdaw.applecrates.api.DataGenerators;
-
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 @EventBusSubscriber(modid = FruitCrates.MODID)
 public class DataGen {

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "crates",
+  "key": {
+    "p": "forbidden_arcanus:fungyss_planks",
+    "s": "minecraft:stick"
+  },
+  "pattern": [
+    "s s",
+    "ppp"
+  ],
+  "result": {
+    "id": "applecrates_forbarc:fungyss_crate"
+  }
+}

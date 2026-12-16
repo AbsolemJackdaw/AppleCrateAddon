@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "crates",
+  "key": {
+    "p": "fruitfulfun:citrus_planks",
+    "s": "minecraft:stick"
+  },
+  "pattern": [
+    "s s",
+    "ppp"
+  ],
+  "result": {
+    "id": "applecrates_fruit:citrus_crate"
+  }
+}

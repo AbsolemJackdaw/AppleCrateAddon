@@ -1,7 +1,0 @@
-{
-  "parent": "applecrates:block/applecrate",
-  "textures": {
-    "0": "solarcraft:block/radiant_planks",
-    "particle": "solarcraft:block/radiant_planks"
-  }
-}

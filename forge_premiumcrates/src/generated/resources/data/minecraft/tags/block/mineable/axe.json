@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "applecrates_premwood:honeyed_crate",
+      "required": false
+    },
+    {
+      "id": "applecrates_premwood:tiger_crate",
+      "required": false
+    },
+    {
+      "id": "applecrates_premwood:silverbell_crate",
+      "required": false
+    },
+    {
+      "id": "applecrates_premwood:purple_heart_crate",
+      "required": false
+    },
+    {
+      "id": "applecrates_premwood:bogroot_crate",
+      "required": false
+    },
+    {
+      "id": "applecrates_premwood:magic_crate",
+      "required": false
+    }
+  ]
+}

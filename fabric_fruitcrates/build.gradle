@@ -1,6 +1,6 @@
 plugins {
     id 'multiloader-loader'
-    id 'fabric-loom'
+    id 'net.fabricmc.fabric-loom'
     id 'net.darkhax.curseforgegradle'
     id 'com.modrinth.minotaur'
 }
@@ -15,9 +15,7 @@ repositories { //all of these are for adding crates compat
         }
     }
     maven { url 'https://maven.blamejared.com' }
-    maven {
-        url = "https://maven.theillusivec4.top/"
-    }
+    maven { url "https://maven.theillusivec4.top/" }
 }
 
 //include forge generated crates
@@ -31,14 +29,9 @@ sourceSets {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.layered {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
-    }
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
-  //  implementation project(":common")
 
     //mods
     implementation("curse.maven:apple-crates-630726:${apple_crates_file_fabric}")
@@ -48,32 +41,81 @@ dependencies {
 }
 
 loom {
+    def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
+    if (aw.exists()) {
+        accessWidenerPath.set(aw)
+    }
     runs {
         client {
             client()
-            setConfigName("Fabric Client")
+            setConfigName('Fabric Client')
             ideConfigGenerated(true)
-            runDir("run")
+            runDir('runs/client')
         }
         server {
             server()
-            setConfigName("Fabric Server")
+            setConfigName('Fabric Server')
             ideConfigGenerated(true)
-            runDir("run")
+            runDir('runs/server')
         }
     }
 }
 
+// Implement mcgradleconventions loader attribute
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+    configurations.named("$variant") {
+        attributes {
+            attribute(loaderAttribute, 'fabric')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
+        configurations.named("$variant") {
+            attributes {
+                attribute(loaderAttribute, 'fabric')
+            }
+        }
+    }
+}
+
+def mod_loader = "fabric"
+
 tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
 
     apiToken = findProperty('cf_api_token')
-    def mainFile = upload(669343, file("${project.buildDir}/libs/${base.archivesName.get()}-${version}.jar"))
-    mainFile.displayName = "${fruit}-fabric-${minecraft_version}-${version}"
-    mainFile.releaseType = 'release'
+    def mainFile = upload(cf_fruit, file("${project.buildDir}/libs/${base.archivesName.get()}-${version}.jar"))
+    mainFile.displayName = "${fruit}-${mod_loader.toLowerCase()}-${minecraft_version}-${version}"
+    mainFile.releaseType = "${releasetype}"
     mainFile.changelog = "${changelog}"
     mainFile.changelogType = 'markdown'
-    mainFile.addJavaVersion('Java 17')
+    mainFile.addJavaVersion("Java ${java_version}")
     mainFile.addRequirement('apple-crates')
     mainFile.addRequirement('fruit-trees')
-    mainFile.addModLoader('fabric')
+    mainFile.addModLoader('fabric-api')
+}
+
+modrinth {
+    token.set(project.findProperty('modrinth_api_token'))
+    projectId.set(modrinth_fruit)
+    changelog = "${changelog}"
+    versionName.set("${fruit}-${mod_loader.toLowerCase()}-${minecraft_version}-$version")
+    versionType.set("${releasetype}")
+    uploadFile.set(tasks.jar)
+    loaders = ["${mod_loader.toLowerCase()}"]
+    gameVersions = ["${minecraft_version}"]
+
+    dependencies {
+        required.project("fabric-api")
+        required.project("apple-crates")
+        required.project("biomes-o-plenty")
+    }
+}
+
+tasks.register("publish2platforms") {
+    group = "publish"
+    dependsOn(tasks.build)
+    dependsOn(tasks.modrinth)
+    dependsOn(tasks.publishCurseForge)
 }

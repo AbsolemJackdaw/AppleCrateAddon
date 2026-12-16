@@ -1,7 +1,0 @@
-{
-  "parent": "applecrates:block/applecrate",
-  "textures": {
-    "0": "botania:block/shimmerwood_planks",
-    "particle": "botania:block/shimmerwood_planks"
-  }
-}

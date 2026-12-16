@@ -1,0 +1,7 @@
+{
+  "parent": "applecrates:block/applecrate",
+  "textures": {
+    "0": "premium_wood:block/bogroot_planks",
+    "particle": "premium_wood:block/bogroot_planks"
+  }
+}
